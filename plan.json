@@ -143,7 +143,7 @@
      "goal": "建好后面 34 周都在用的代码仓库和性能日志。",
      "steps": [
       "安装 uv（或 conda），为本计划建一个虚拟环境",
-      "在 GitHub 新建仓库（例如 ai-infra-journey），目录：notes/、labs/、perf-log.md",
+      "不用新建仓库：clone 已有的主线仓库 https://github.com/lingquan11/AI-Infra-Learning，在里面建 notes/、labs/、perf-log.md",
       "练习 git 基本流程：add、commit、push、branch、merge、log、diff",
       "写 .gitignore，排除数据集、checkpoint 和虚拟环境",
       "在 perf-log.md 写好表头：日期 | 改动 | 硬件 | tokens/s | 显存峰值 | MFU | 备注"
