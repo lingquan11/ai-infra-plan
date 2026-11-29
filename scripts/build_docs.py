@@ -5,12 +5,17 @@
     python scripts/build_docs.py          # 重新生成文档
     python scripts/build_docs.py --check  # 只检查，不写文件（CI 用）
 
+生成什么：
+    README.md                首页：一张章节表 + 如何开始
+    <章>/README.md           章节导读：逐周表、出口检查、下一章（每章唯一的入口）
+    <章>/wNN-<英文短名>.md   每周一个文件：先读、任务、自测、成果
+
 数据源（唯一）：
     学习路线 ← plan.json（网页 index.html 也读它）
     成果     ← <章>/showcase/wNN-<英文短名>/README.md（目录存在，就表示这一周的产出已完成）
 
 生成的文件第一行带 GENERATED 标记，不要手动修改。
-手写、不会被覆盖的内容：<章>/showcase/wNN-*/ 和 <章>/lecture/notes/。
+手写、不会被覆盖的内容：<章>/showcase/wNN-*/ 和 <章>/notes/。
 """
 from __future__ import annotations
 
@@ -23,17 +28,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://lingquan11.github.io/ai-infra-plan/"
+MAIN_REPO = "https://github.com/lingquan11/AI-Infra-Learning"
 GENERATED = "<!-- 由 scripts/build_docs.py 生成，不要手动修改；改路线请改 plan.json，加成果请在 showcase/ 下建目录 -->"
+GENERATED_PREFIX = "<!-- 由 scripts/build_docs.py 生成"  # 认旧版本生成的文件，用来清理
 CN_NUM = "一二三四五六七八九十"
-BAR_WIDTH = 10
 
-# 每章的补充信息：plan.json 里没有、首页和学习地图要用的内容。
+# 每章的补充信息：plan.json 里没有、首页和章节导读要用的内容。
 CHAPTERS = {
     "prep": {
         "dir": "01-prep",
         "stars": "★☆☆",
         "prereq": "会用命令行，能读懂 Python",
-        "learn": "Linux 与远程开发、自动微分与 PyTorch、从 bigram 到 GPT、BPE tokenizer",
         "gain": "字符级 GPT、自己写的 BPE、第一批性能日志",
         "next": "第 8 周的出口检查通过后进入第 2 章",
     },
@@ -41,7 +46,6 @@ CHAPTERS = {
         "dir": "02-train",
         "stars": "★★★",
         "prereq": "第 1 章出口检查",
-        "learn": "从零实现并训练 Transformer LM，profiling 与 roofline，CUDA / Triton / FlashAttention-2，DDP、FSDP、张量并行与流水线并行",
         "gain": "完整的 Transformer LM、自写 FlashAttention、手写 DDP、1 → N 卡扩展效率曲线",
         "next": "本章训练的模型，就是第 3 章推理引擎的对象",
     },
@@ -49,7 +53,6 @@ CHAPTERS = {
         "dir": "03-infer",
         "stars": "★★★",
         "prereq": "第 2 章",
-        "learn": "KV cache 与 prefill / decode、continuous batching、PagedAttention、量化、投机解码、推理服务与压测",
         "gain": "带 KV cache、continuous batching 和分页 KV cache 的推理引擎，压测报告",
         "next": "本章的推理服务在第 4 章部署到集群上",
     },
@@ -57,7 +60,6 @@ CHAPTERS = {
         "dir": "04-cluster",
         "stars": "★★☆",
         "prereq": "第 2、3 章",
-        "learn": "集群网络与集合通信、checkpoint 存储、容器与 Kubernetes、GPU 调度、监控与故障恢复",
         "gain": "运行在 K8s 上的推理服务、可调度的训练与推理、全链路平台",
         "next": "第 2–4 章的性能日志汇成第 5 章的技术报告",
     },
@@ -65,13 +67,12 @@ CHAPTERS = {
         "dir": "05-capstone",
         "stars": "★★☆",
         "prereq": "第 1–4 章",
-        "learn": "把性能日志整理成技术报告，选定方向并提交第一个开源 PR",
         "gain": "技术报告、第一个开源 PR",
-        "next": "—",
+        "next": "",
     },
 }
 
-# 每周任务文件的英文短名（文件名：wNN-<短名>.md）。plan.json 加了新周而这里没有时，文件名只用 wNN。
+# 每周文件的英文短名（文件名：wNN-<短名>.md）。plan.json 加了新周而这里没有时，文件名只用 wNN。
 SLUGS = {
     "w01": "linux-shell", "w02": "remote-git", "w03": "autograd-pytorch", "w04": "bigram-mlp",
     "w05": "backprop", "w06": "transformer-gpt", "w07": "bpe-tokenizer", "w08": "gpt2-preview",
@@ -84,6 +85,9 @@ SLUGS = {
     "w30": "cluster-network", "w31": "checkpoint-storage", "w32": "k8s-basics",
     "w33": "gpu-scheduling", "w34": "monitoring", "w35": "tech-report", "w36": "open-source-pr",
 }
+
+# 以前的目录结构里放手写内容的位置：还在就报错，提示挪到新位置。
+LEGACY_HANDWRITTEN = {"lecture/notes": "notes"}
 
 
 # ---------- 小工具 ----------
@@ -101,9 +105,9 @@ def week_name(w: dict) -> str:
     return "可选周" if w.get("opt") else f"第 {int(w['n'])} 周"
 
 
-def heading(w: dict, sep: str) -> str:
+def heading(w: dict) -> str:
     """周标题：可选周的标题里已经写了"（可选 +2 周）"，不再加周号。"""
-    return w["title"] if w.get("opt") else f"{week_name(w)}{sep}{w['title']}"
+    return w["title"] if w.get("opt") else f"{week_name(w)}：{w['title']}"
 
 
 def fmt_hours(h: str | None) -> str | None:
@@ -111,7 +115,7 @@ def fmt_hours(h: str | None) -> str | None:
     return re.sub(r"^(\d+–\d+)(?=，|$)", r"\1h", h) if h else h
 
 
-def lab_file(w: dict) -> str:
+def week_file(w: dict) -> str:
     k = key_of(w)
     return f"{k}-{SLUGS[k]}.md" if k in SLUGS else f"{k}.md"
 
@@ -125,39 +129,21 @@ def link_item(x: dict) -> str:
     return s + (f" — {x['d']}" if x.get("d") else "")
 
 
-def hours_range(weeks: list[dict]) -> str:
+def hours_range(weeks: list[dict]) -> tuple[int, int, list[str]]:
+    """常规周的计划用时加总，以及没算进去的部分（可选周、缓冲周）。"""
     lo = hi = 0
     extra = []
     for w in weeks:
         m = re.fullmatch(r"(\d+)–(\d+)", w.get("hours", ""))
         if m and not w.get("opt"):
             lo, hi = lo + int(m[1]), hi + int(m[2])
-        elif w.get("opt"):
-            extra.append("可选周另计")
         else:
-            extra.append("缓冲周按需")
-    s = f"{lo}–{hi}h"
-    return s + (f"（{'，'.join(dict.fromkeys(extra))}）" if extra else "")
+            extra.append("可选周另计" if w.get("opt") else "缓冲周按需")
+    return lo, hi, list(dict.fromkeys(extra))
 
 
-def compress(nums: list[int]) -> str:
-    """[13, 14, 18, 19, 20] → 第 13–14、18–20 周"""
-    if not nums:
-        return "—"
-    runs, start, prev = [], nums[0], nums[0]
-    for n in nums[1:] + [None]:
-        if n is not None and n == prev + 1:
-            prev = n
-            continue
-        runs.append(str(start) if start == prev else f"{start}–{prev}")
-        if n is not None:
-            start = prev = n
-    return f"第 {'、'.join(runs)} 周"
-
-
-def bar(done: int, total: int) -> str:
-    filled = round(BAR_WIDTH * done / total) if total else 0
-    return "█" * filled + "░" * (BAR_WIDTH - filled)
+def done_count(c: dict, shows: dict) -> str:
+    return f"{sum(1 for w in c['weeks'] if key_of(w) in shows)} / {len(c['weeks'])}"
 
 
 # ---------- 读数据 ----------
@@ -168,13 +154,12 @@ def load() -> tuple[list[dict], dict]:
     for i, s in enumerate(plan["segments"], 1):
         if s["id"] not in CHAPTERS:
             sys.exit(f"plan.json 的阶段 {s['id']} 在 build_docs.py 的 CHAPTERS 里没有对应设置")
-        meta = CHAPTERS[s["id"]]
         weeks = [w for w in plan["weeks"] if w["seg"] == s["id"]]
-        chapters.append({**s, **meta, "no": i, "weeks": weeks})
+        chapters.append({**s, **CHAPTERS[s["id"]], "no": i, "weeks": weeks})
     for i, c in enumerate(chapters):
         c["next_ch"] = chapters[i + 1] if i + 1 < len(chapters) else None
         c["bridge"] = next((w["bridge"] for w in reversed(c["weeks"]) if w.get("bridge")), None)
-        c["gate"] = next((w["gate"] for w in reversed(c["weeks"]) if w.get("gate")), None)
+        c["gate"] = next((w for w in reversed(c["weeks"]) if w.get("gate")), None)
     return chapters, plan
 
 
@@ -204,87 +189,107 @@ def scan_showcase(chapters: list[dict]) -> tuple[dict, list[str]]:
     return found, problems
 
 
+def legacy_problems(chapters: list[dict]) -> list[str]:
+    out = []
+    for c in chapters:
+        for old, new in LEGACY_HANDWRITTEN.items():
+            if (ROOT / c["dir"] / old).exists():
+                out.append(f"{c['dir']}/{old}/：目录结构已改，请把里面的文件挪到 {c['dir']}/{new}/")
+    return out
+
+
 # ---------- 生成 ----------
 
-def chapter_readme(c: dict, shows: dict) -> str:
-    L = [GENERATED, f"# 第 {c['no']} 章：{c['name']}", "",
-         f"> {c['desc']}（第 {c['from']}–{c['to']} 周）", ""]
-    L += ["## 本章收获"]
-    if c["gate"]:
-        L += [f"第 {c['to']} 周的出口检查，进入下一章之前逐条确认："]
-        L += [f"- {g}" for g in c["gate"]]
-    else:
-        L += ["本章结束时你会有："]
-        L += [f"- {w['out']}" + ("（可选）" if w.get("opt") else "") for w in c["weeks"] if w.get("out")]
-    L += ["", "## 知识点地图"]
-    L += [f"{i}. {heading(w, ' · ')}" + (f"（{w['src']}）" if w.get("src") else "")
-          for i, w in enumerate(c["weeks"], 1)]
-    L += ["", "## 讲义", "每周先读 AIInfraGuide 的中文文章建立直觉，再看课程补深度。", "",
-          "| 周 | 主题 | 中文阅读 | 课程 |", "|---|---|---|---|"]
-    for w in c["weeks"]:
-        L.append(f"| [{label(w)}](lecture/README.md#{key_of(w)}) | {cell(w['title'])} | "
-                 f"{len(w.get('read', []))} 篇 | {len(w.get('theory', []))} 项 |")
-    L += ["", "## 动手实践", "每周一个任务文件：目标、步骤、✅ 验收、提示和自测。"
-          f"在[网页版]({SITE})里可以勾选进度，并一键把任务复制给 Muse，让它带你一步步做。", ""]
-    L += lab_table(c, prefix="lab/")
-    done = [shows[key_of(w)] for w in c["weeks"] if key_of(w) in shows]
-    L += ["", "## 成果展示", f"已产出 {len(done)} / {len(c['weeks'])} 周，"
-          f"见[本章成果总表](showcase/README.md)。", ""]
-    if done:
-        L += [f"- {week_name(s['week'])} · [{s['title']}](showcase/{s['dir']}/)"
-              + (f"：{s['summary']}" if s["summary"] else "") for s in done]
-    else:
-        L += ["还没有成果。每完成一周，按[成果总表](showcase/README.md)里的格式加一个目录。"]
-    L += ["", "## 与后续章节的关系"]
-    nxt = c["next_ch"]
-    if nxt:
-        L += [f"{c['next']}。", ""]
-        if c["bridge"]:
-            L += [f"过渡问题：{c['bridge']}", ""]
-        L += [f"下一章：[第 {nxt['no']} 章 {nxt['name']}](../{nxt['dir']}/)（{nxt['desc']}）"]
-    else:
-        L += ["这是最后一章。"]
+def root_readme(chapters: list[dict], plan: dict, shows: dict) -> str:
+    lo = sum(hours_range(c["weeks"])[0] for c in chapters)
+    hi = sum(hours_range(c["weeks"])[1] for c in chapters)
+    first = chapters[0]["weeks"][0]
+    first_link = f"{chapters[0]['dir']}/{week_file(first)}"
+    regular = sum(1 for w in plan["weeks"] if not w.get("opt"))
+    L = [GENERATED, "# AI Infra 36 周学习计划", "",
+         f"从 Linux 和 PyTorch 入门，一路做到算子、分布式训练、推理服务和集群平台。"
+         f"{regular} 周分 {len(chapters)} 章（另有一个可选的 2 周），合计约 {lo}–{hi} 小时。"
+         f"[网页版]({SITE})可以勾选进度、写笔记，把每个任务一键复制给 Muse，让它带你一步步做。", "",
+         "## 章节", "",
+         "| 章节 | 周次 | 内容 | 收获 | 用时 | 难度 | 已产出 |", "|---|---|---|---|---|---|---|"]
+    for c in chapters:
+        clo, chi, _ = hours_range(c["weeks"])
+        L.append(f"| [第 {c['no']} 章 {c['name']}]({c['dir']}/) | {c['from']}–{c['to']} | {cell(c['desc'])} | "
+                 f"{cell(c['gain'])} | {clo}–{chi}h | {c['stars']} | {done_count(c, shows)} |")
+    L += ["", "用时按每周计划用时加总，缓冲周（按需）和可选周不计入。逐周任务、出口检查和过渡问题在各章导读里。", "",
+          "## 如何开始", "",
+          f"1. 从[第 1 周]({first_link})开始，在网页版或仓库里读都行",
+          "2. 每周一个文件，从上到下做：先读 AIInfraGuide 的中文文章建立直觉，再看课程补深度 → 做任务，"
+          "逐条对照 ✅ 验收 → 周末自测",
+          f"3. 第 2 周配好[主线仓库 AI-Infra-Learning]({MAIN_REPO})，之后的代码都放在那里",
+          "4. 每完成一周，在本章 `showcase/` 记一项成果（格式见下）", "",
+          "先修：一台能联网的电脑（Windows 用 WSL2 + Ubuntu，第 1 周会装好），能读写基本的 Python。"
+          "第 8 周起需要按小时租用云 GPU，硬件需求写在每周文件开头。", "",
+          "## 记录成果", "",
+          "完成一周后新建 `<章>/showcase/wNN-<英文短名>/README.md`，名字和那一周的文件一致"
+          "（如 `02-train/showcase/w13-profiling-roofline/`），不超过 30 行，依次写：", "",
+          "- `# 标题`；**问题**：这一周想回答什么；**做法**：环境、规模、测量方法；结果：表或图",
+          "- `**结论**：一句话`，这一行会收进章节导读",
+          "- 边界：能说明什么、不能说明什么；数据与复现：原始数据放在同一目录，代码链接到主线仓库的具体 commit", "",
+          "然后运行 `python scripts/build_docs.py`，上表的「已产出」和章节导读会自动更新。", "",
+          "## 维护", "",
+          "- 路线只改 `plan.json`（网页版 `index.html` 也读它），改完运行 `python scripts/build_docs.py`；"
+          "CI 会运行 `--check`，忘了重新生成会报错",
+          "- 手写的只有各章的 `showcase/wNN-*/`（成果）和 `notes/`（笔记），其余 Markdown 都由脚本生成", "",
+          "> 课程信息按 2025–2026 学年的版本整理，2026 年 11 月核对过链接；各课程每年改版，以官网为准。"
+          "实践任务的说明是按课程作业要求改写的等效描述，不是原作业文本。"
+          "中文阅读来自 AIInfraGuide（caomaolufei/AIInfraGuide），它还在持续更新，标着「提纲」的章节暂时只有大纲；"
+          "术语或写法与课程不一致时，写代码以课程为准。"]
     return "\n".join(L) + "\n"
 
 
-def lab_table(c: dict, prefix: str) -> list[str]:
-    L = ["| 周 | 主题 | 课程 | 用时 | 硬件 | 本周产出 |", "|---|---|---|---|---|---|"]
+def chapter_readme(c: dict, shows: dict) -> str:
+    lo, hi, extra = hours_range(c["weeks"])
+    hours = f"约 {lo}–{hi}h" + (f"（{'，'.join(extra)}）" if extra else "")
+    L = [GENERATED, f"# 第 {c['no']} 章：{c['name']}", "", f"> {c['desc']}", ">",
+         f"> 第 {c['from']}–{c['to']} 周 ｜ {hours} ｜ 难度 {c['stars']} ｜ 前置：{c['prereq']} ｜ "
+         f"已产出 {done_count(c, shows)} 周", "",
+         f"一周一个文件，从上到下做：先读、任务（逐条对照 ✅ 验收）、周末自测。"
+         f"[网页版]({SITE})里可以勾选进度，把任务一键复制给 Muse。", "",
+         "| 周 | 主题 | 课程 | 用时 | 硬件 | 本周产出 |", "|---|---|---|---|---|---|"]
     for w in c["weeks"]:
-        L.append(f"| [{label(w)}]({prefix}{lab_file(w)}) | {cell(w['title'])} | {cell(w.get('src'))} | "
-                 f"{cell(fmt_hours(w.get('hours')))} | {cell(w.get('gpu'))} | {cell(w.get('out'))} |")
-    return L
+        out = cell(w.get("out")) + (" ✅" if key_of(w) in shows else "")
+        L.append(f"| [{label(w)}]({week_file(w)}) | {cell(w['title'])} | {cell(w.get('src'))} | "
+                 f"{cell(fmt_hours(w.get('hours')))} | {cell(w.get('gpu'))} | {out} |")
+    done = [shows[key_of(w)] for w in c["weeks"] if key_of(w) in shows]
+    if done:
+        L += ["", "## 成果", ""]
+        L += [f"- {week_name(s['week'])} · [{s['title']}](showcase/{s['dir']}/)"
+              + (f"：{s['summary']}" if s["summary"] else "") for s in done]
+    if c["gate"]:
+        L += ["", "## 出口检查", "", f"{week_name(c['gate'])}结束、进入下一章之前逐条确认：", ""]
+        L += [f"- {g}" for g in c["gate"]["gate"]]
+    nxt = c["next_ch"]
+    if nxt:
+        L += ["", "## 下一章"]
+        if c["next"]:
+            L += ["", f"{c['next']}。"]
+        if c["bridge"]:
+            L += ["", f"过渡问题：{c['bridge']}"]
+        L += ["", f"→ [第 {nxt['no']} 章 {nxt['name']}](../{nxt['dir']}/)：{nxt['desc']}"]
+    return "\n".join(L) + "\n"
 
 
-def lecture_readme(c: dict) -> str:
-    L = [GENERATED, f"# 第 {c['no']} 章讲义：{c['name']}", "",
-         "每周先读 AIInfraGuide 的中文文章建立直觉，再看课程补深度。"
-         "自己的笔记放在 `lecture/notes/`（手写，脚本不会覆盖）。", ""]
-    for w in c["weeks"]:
-        L += [f'<a id="{key_of(w)}"></a>', "", f"## {heading(w, ' · ')}", ""]
+def week_page(c: dict, w: dict, shows: dict, prev: tuple | None, nxt: tuple | None) -> str:
+    k = key_of(w)
+    meta = [f"课程：{w['src']}" if w.get("src") else "",
+            f"预计用时：{fmt_hours(w['hours'])}" if w.get("hours") else "",
+            f"硬件：{w['gpu']}" if w.get("gpu") else ""]
+    L = [GENERATED, f"# {heading(w)}", "", "> " + " ｜ ".join(m for m in meta if m)]
+    if w.get("out"):
+        L += [f"> 本周产出：{w['out']}"]
+    L += [""]
+    if w.get("read") or w.get("theory"):
+        L += ["## 先读", ""]
         if w.get("read"):
             L += ["**中文阅读（AIInfraGuide）**", ""] + [f"- {link_item(x)}" for x in w["read"]] + [""]
         if w.get("theory"):
             L += ["**课程**", ""] + [f"- {link_item(x)}" for x in w["theory"]] + [""]
-        L += [f"本周任务：[{lab_file(w)}](../lab/{lab_file(w)})", ""]
-    return "\n".join(L)
-
-
-def lab_index(c: dict) -> str:
-    L = [GENERATED, f"# 第 {c['no']} 章动手实践：{c['name']}", "",
-         "每周一个任务文件：目标、步骤、✅ 验收、提示和自测。"
-         f"[网页版]({SITE})里可以勾选进度，并一键把任务复制给 Muse，让它带你一步步做。", ""]
-    return "\n".join(L + lab_table(c, prefix="")) + "\n"
-
-
-def lab_week(c: dict, w: dict, shows: dict) -> str:
-    k = key_of(w)
-    meta = [f"课程：{w['src']}" if w.get("src") else "", f"预计用时：{fmt_hours(w['hours'])}" if w.get("hours") else ""]
-    if w.get("gpu"):
-        meta.append(f"硬件：{w['gpu']}")
-    L = [GENERATED, f"# {heading(w, '：')}", "", "> " + " ｜ ".join(m for m in meta if m)]
-    if w.get("out"):
-        L += [f"> 本周产出：{w['out']}"]
-    L += ["", f"先读：[本周讲义](../lecture/README.md#{k})", ""]
     for i, t in enumerate(w.get("tasks", [])):
         L += [f"## 任务{CN_NUM[i]}：{t['t']}", ""]
         if t.get("goal"):
@@ -297,170 +302,70 @@ def lab_week(c: dict, w: dict, shows: dict) -> str:
             L += [f"**提示**：{t['hint']}", ""]
     if w.get("check"):
         L += ["## 自测（周末）", ""] + [f"{j}. {s}" for j, s in enumerate(w["check"], 1)] + [""]
+    wrap = []
     if w.get("gate"):
-        L += [f"## {c['name']}出口检查", "", "进入下一章之前逐条确认：", ""]
-        L += [f"- {g}" for g in w["gate"]] + [""]
-    if w.get("bridge"):
-        L += ["## 过渡问题", "", w["bridge"], ""]
+        wrap.append("对照本章导读里的[出口检查](README.md#出口检查)逐条确认")
+    if w.get("bridge") and c["next_ch"]:
+        wrap.append("读一下[过渡问题](README.md#下一章)，带着它进入下一章")
+    if wrap:
+        L += ["## 本章收尾", "", "本周做完后，" + "，再".join(wrap) + "。", ""]
     L += ["## 成果", ""]
     if k in shows:
-        s = shows[k]
-        L += [f"已产出：[{s['title']}](../showcase/{s['dir']}/)" + (f"：{s['summary']}" if s["summary"] else "")]
+        L += [f"已产出：[{shows[k]['title']}](showcase/{shows[k]['dir']}/)", ""]
     else:
-        slug = SLUGS.get(k)
-        L += [f"完成后在本章的 [showcase/](../showcase/README.md) 下新建 `{k}-{slug or '<英文短名>'}/`，"
-              "格式见成果总表。"]
-    return "\n".join(L) + "\n"
+        L += [f"完成后新建 `showcase/{k}-{SLUGS.get(k, '<英文短名>')}/README.md`，"
+              "格式见首页的[记录成果](../README.md#记录成果)。", ""]
 
+    def nav(target: tuple, arrow_left: bool) -> str:
+        tc, tw = target
+        path = week_file(tw) if tc is c else f"../{tc['dir']}/{week_file(tw)}"
+        return f"[← {week_name(tw)}]({path})" if arrow_left else f"[{week_name(tw)} →]({path})"
 
-def showcase_readme(c: dict, shows: dict) -> str:
-    done = sum(1 for w in c["weeks"] if key_of(w) in shows)
-    L = [GENERATED, f"# 第 {c['no']} 章成果展示：{c['name']}", "",
-         f"已产出 {done} / {len(c['weeks'])} 周。", "",
-         "| 周 | 计划产出 | 成果 | 结论 |", "|---|---|---|---|"]
-    for w in c["weeks"]:
-        s = shows.get(key_of(w))
-        got = f"[{cell(s['title'])}]({s['dir']}/)" if s else "未开始"
-        L.append(f"| {label(w)} | {cell(w.get('out'))} | {got} | {cell(s['summary'] if s else '')} |")
-    L += ["", "## 怎么加一项成果", "",
-          "1. 在本目录新建 `wNN-<英文短名>/`，编号和 lab 里的文件一致（例如 `w13-profiling-roofline/`）",
-          "2. 写 `README.md`（≤ 30 行），按这个顺序：",
-          "   - `# 标题`",
-          "   - **问题**：这一周想回答什么",
-          "   - **做法**：环境、规模、测量方法",
-          "   - 结果：表或图",
-          "   - `**结论**：一句话`（这一行会被收进成果总表和首页）",
-          "   - 边界：这次结果能说明什么、不能说明什么",
-          "   - 数据与复现：原始数据放在同一目录；代码链接到主线仓库的具体 commit",
-          "3. 在仓库根目录运行 `python scripts/build_docs.py`，本表、章节 README 和首页会自动更新", ""]
-    return "\n".join(L)
-
-
-def root_readme(chapters: list[dict], plan: dict, shows: dict) -> str:
-    total = len(plan["weeks"])
-    L = [GENERATED, "# AI Infra 36 周学习计划", "",
-         "> 从 Linux 和 PyTorch 入门，一路做到算子、分布式训练、推理服务和集群平台。", "",
-         f"[打开网页版]({SITE})：可以勾选进度、写笔记，每个实践任务都能一键复制给 Muse，让它带你一步步做。", "",
-         "## 课程简介", "",
-         f"36 周分 {len(chapters)} 章（另有一个可选的 2 周）。每周四步：先读 AIInfraGuide 的中文文章建立直觉，"
-         "再看课程补深度，然后在同一个模型上动手实践，周末用自测题检查。"
-         "每章由讲义（`lecture/`）、动手实践（`lab/`）和成果展示（`showcase/`）三部分组成。", "",
-         "## 章节总览", "", "| 章节 | 周次 | 主题 | 你将学到 | 你的收获 |", "|---|---|---|---|---|"]
-    for c in chapters:
-        L.append(f"| [第 {c['no']} 章 {c['name']}]({c['dir']}/) | {c['from']}–{c['to']} | {cell(c['desc'])} | "
-                 f"{cell(c['learn'])} | {cell(c['gain'])} |")
-    L += ["", "## 学习路径", ""]
-    for c in chapters:
-        L.append(f"{c['no']}. **[{c['name']}]({c['dir']}/)**（第 {c['from']}–{c['to']} 周）：{c['desc']}")
-        if c["gate"]:
-            L.append(f"   - 出口检查：第 {c['to']} 周，见[第 {c['no']} 章](./{c['dir']}/)的「本章收获」")
-        if c["bridge"] and c["next_ch"]:
-            L.append(f"   - 过渡问题：{c['bridge']}")
-    L += ["", "## 学习地图：时长与难度", "",
-          "| 章节 | 周数 | 预计时长 | 难度 | 前置 | 需要 GPU 的周 | 与后续章节的关系 |",
-          "|---|---|---|---|---|---|---|"]
-    lo = hi = 0
-    for c in chapters:
-        gpu = [int(w["n"]) for w in c["weeks"] if w.get("gpu") and not w.get("opt")]
-        regular = [w for w in c["weeks"] if not w.get("opt")]
-        L.append(f"| 第 {c['no']} 章 | {len(regular)} | {hours_range(c['weeks'])} | {c['stars']} | "
-                 f"{cell(c['prereq'])} | {compress(gpu)} | {cell(c['next'])} |")
-        m = re.match(r"(\d+)–(\d+)h", hours_range(c["weeks"]))
-        lo, hi = lo + int(m[1]), hi + int(m[2])
-    L += ["", f"> 时长按每周计划用时加总，合计约 {lo}–{hi} 小时；缓冲周（按需）和可选周不计入。"
-          "每周的硬件需求写在任务文件开头。", ""]
-    done_total = len(shows)
-    L += ["## 成果展示", "", f"已产出 {done_total} / {total} 周。", "", "```"]
-    width = max(len(f"第 {c['no']} 章 {c['name']}") for c in chapters)
-    for c in chapters:
-        d = sum(1 for w in c["weeks"] if key_of(w) in shows)
-        name = f"第 {c['no']} 章 {c['name']}"
-        L.append(f"{name}{'　' * (width - len(name))}  {bar(d, len(c['weeks']))}  {d}/{len(c['weeks'])}")
-    L += ["```", ""]
-    order = {key_of(w): i for i, w in enumerate(plan["weeks"])}
-    recent = sorted(shows.items(), key=lambda kv: order[kv[0]], reverse=True)[:5]
-    if recent:
-        L += ["最近的成果：", ""]
-        for _, s in recent:
-            c = s["chapter"]
-            L.append(f"- {week_name(s['week'])} · [{s['title']}]({c['dir']}/showcase/{s['dir']}/)"
-                     + (f"：{s['summary']}" if s["summary"] else ""))
-        L.append("")
-    else:
-        first = chapters[0]
-        L += [f"还没有成果。每完成一周，在对应章节的 `showcase/` 下建一个目录，"
-              f"格式见[第 1 章成果展示]({first['dir']}/showcase/README.md)。", ""]
-    L += ["## 如何开始", "",
-          f"1. 打开[网页版]({SITE})从第 1 周开始，或者在仓库里读[第 1 章]({chapters[0]['dir']}/)",
-          "2. 每周四步：读本章 `lecture/` 里的中文阅读 → 看课程 → 做 `lab/` 里的任务（可以在网页上点「复制给 Muse」让它带你做）→ 周末用自测题检查",
-          "3. 第 2 周建好主线仓库，之后的代码都放在那里",
-          "4. 每完成一周，把成果放进该章的 `showcase/`，然后运行 `python scripts/build_docs.py`", "",
-          "## 先修要求", "",
-          "- 一台能联网的电脑；Windows 用 WSL2 + Ubuntu（第 1 周会装好）",
-          "- 能读写基本的 Python",
-          "- 第 8 周开始需要按小时租用云 GPU，每周的硬件需求写在任务文件开头", "",
-          "## 维护", "",
-          "- 改路线只改 `plan.json`（网页也读它），然后运行 `python scripts/build_docs.py` 重新生成全部文档；"
-          "CI 会运行 `--check`，忘了重新生成会报错",
-          "- 手写的只有各章 `showcase/` 下的成果目录和 `lecture/notes/` 里的笔记", "",
-          "## 目录结构", "", "```text",
-          "ai-infra-plan/",
-          "├── README.md               # 课程首页（生成）",
-          "├── index.html              # 网页版：勾选进度、写笔记、复制给 Muse",
-          "├── plan.json               # 学习路线的唯一数据源",
-          "├── 01-prep/ … 05-capstone/ # 一章一个目录",
-          "│   ├── README.md           # 章节导读（生成）",
-          "│   ├── lecture/README.md   # 逐周的中文阅读和课程（生成）",
-          "│   ├── lab/                # 每周一个任务文件（生成）",
-          "│   └── showcase/           # 成果展示：README 总表（生成）+ 每周一个成果目录（手写）",
-          "└── scripts/build_docs.py   # 从 plan.json 和 showcase/ 生成以上文档",
-          "```", "",
-          "> 课程信息按 2025–2026 学年的版本整理，2026 年 11 月核对过链接；各课程每年改版，以官网为准。"
-          "实践任务的说明是按课程作业要求改写的等效描述，不是原作业文本。"
-          "中文阅读来自 AIInfraGuide（caomaolufei/AIInfraGuide），它还在持续更新，标着「提纲」的章节暂时只有大纲；"
-          "术语或写法与课程不一致时，写代码以课程为准。"]
+    links = ([nav(prev, True)] if prev else []) + [f"[第 {c['no']} 章导读](README.md)"] \
+        + ([nav(nxt, False)] if nxt else [])
+    L += ["---", "", " ｜ ".join(links)]
     return "\n".join(L) + "\n"
 
 
 def build() -> tuple[dict[Path, str], list[str]]:
     chapters, plan = load()
     shows, problems = scan_showcase(chapters)
+    problems += legacy_problems(chapters)
     files = {ROOT / "README.md": root_readme(chapters, plan, shows)}
+    order = [(c, w) for c in chapters for w in c["weeks"]]
     for c in chapters:
-        d = ROOT / c["dir"]
-        files[d / "README.md"] = chapter_readme(c, shows)
-        files[d / "lecture" / "README.md"] = lecture_readme(c)
-        files[d / "lab" / "README.md"] = lab_index(c)
-        files[d / "showcase" / "README.md"] = showcase_readme(c, shows)
-        for w in c["weeks"]:
-            files[d / "lab" / lab_file(w)] = lab_week(c, w, shows)
+        files[ROOT / c["dir"] / "README.md"] = chapter_readme(c, shows)
+    for i, (c, w) in enumerate(order):
+        prev = order[i - 1] if i > 0 else None
+        nxt = order[i + 1] if i + 1 < len(order) else None
+        files[ROOT / c["dir"] / week_file(w)] = week_page(c, w, shows, prev, nxt)
     return files, problems
 
 
 def stale_generated(files: dict[Path, str]) -> list[Path]:
-    """以前生成、现在不再生成的文件（比如改了短名）。"""
+    """以前生成、现在不再生成的文件（比如改了短名、换了目录结构）。"""
     out = []
     for p in ROOT.rglob("*.md"):
         if ".git" in p.parts or p in files:
             continue
         with p.open(encoding="utf-8") as f:
-            if f.readline().rstrip("\n") == GENERATED:
+            if f.readline().startswith(GENERATED_PREFIX):
                 out.append(p)
     return sorted(out)
 
 
-def broken_links(files: dict[Path, str]) -> list[str]:
+def broken_links(files: dict[Path, str], stale: list[Path]) -> list[str]:
     problems = []
     texts = {p: t for p, t in files.items()}
     for p in ROOT.rglob("*.md"):
-        if ".git" not in p.parts and p not in texts:
+        if ".git" not in p.parts and p not in texts and p not in stale:
             texts[p] = p.read_text(encoding="utf-8")
     for p, text in sorted(texts.items()):
         for target in re.findall(r"\]\(([^)\s]+)\)", text):
             if re.match(r"^(https?:|mailto:|#)", target):
                 continue
-            path = urllib.parse.unquote(target.split("#")[0])
-            if not (p.parent / path).exists() and (p.parent / path) not in files:
+            path = (p.parent / urllib.parse.unquote(target.split("#")[0])).resolve()
+            if not path.exists() and path not in files:
                 problems.append(f"{p.relative_to(ROOT).as_posix()}：失效链接 {target}")
     return problems
 
@@ -481,8 +386,12 @@ def main() -> int:
             p.write_text(files[p], encoding="utf-8")
         for p in stale:
             p.unlink()
+            d = p.parent
+            while d != ROOT and not any(d.iterdir()):  # 顺手删掉清空的旧目录（lab/、lecture/ 等）
+                d.rmdir()
+                d = d.parent
         print(f"已生成 {len(files)} 个文件（更新 {len(changed)} 个，删除 {len(stale)} 个）")
-    problems += broken_links(files)
+    problems += broken_links(files, stale)
     for p in problems:
         print("✗ " + p)
     if not problems:
