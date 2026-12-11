@@ -6,7 +6,9 @@
    "short": "预备",
    "from": 1,
    "to": 8,
-   "desc": "Linux、PyTorch、Transformer 入门"
+   "desc": "Linux、PyTorch、Transformer 入门",
+   "name_en": "Foundations",
+   "desc_en": "Getting started with Linux, PyTorch, and Transformers"
   },
   {
    "id": "train",
@@ -14,7 +16,9 @@
    "short": "训练",
    "from": 9,
    "to": 21,
-   "desc": "CS336 作业 1、2：一个模型从手写到分布式"
+   "desc": "CS336 作业 1、2：一个模型从手写到分布式",
+   "name_en": "Training Track",
+   "desc_en": "CS336 Assignments 1 & 2: one model, from hand-written to distributed"
   },
   {
    "id": "infer",
@@ -22,7 +26,9 @@
    "short": "推理",
    "from": 22,
    "to": 29,
-   "desc": "11-868 课件 + 给自己的模型写推理引擎"
+   "desc": "11-868 课件 + 给自己的模型写推理引擎",
+   "name_en": "Inference & Serving",
+   "desc_en": "11-868 lectures + writing an inference engine for your own model"
   },
   {
    "id": "cluster",
@@ -30,7 +36,9 @@
    "short": "集群",
    "from": 30,
    "to": 34,
-   "desc": "ZOMI AIInfra：通信、存储、调度、监控"
+   "desc": "ZOMI AIInfra：通信、存储、调度、监控",
+   "name_en": "Clusters & Platforms",
+   "desc_en": "ZOMI AIInfra: communication, storage, scheduling, monitoring"
   },
   {
    "id": "cap",
@@ -38,7 +46,9 @@
    "short": "毕业",
    "from": 35,
    "to": 36,
-   "desc": "技术报告 + 第一个开源 PR"
+   "desc": "技术报告 + 第一个开源 PR",
+   "name_en": "Capstone",
+   "desc_en": "Technical report + first open-source PR"
   }
  ],
  "weeks": [
@@ -103,7 +113,9 @@
      "u": "https://caomaolufei.github.io/AIInfraGuide/guides/ai-infra学习路线/",
      "d": "先读「全景概览」和「第零层：前置知识」，知道整条路怎么走"
     }
-   ]
+   ],
+   "title_en": "Linux Basics: Terminal and Shell",
+   "out_en": "A working terminal setup + your first bash script"
   },
   {
    "n": 2,
@@ -165,7 +177,9 @@
    ],
    "check": [
     "在服务器上独立完成：ssh 登录、tmux 管理会话、用 uv 或 conda 管环境、nvidia-smi 看 GPU、git 管代码、写 bash 脚本批量跑任务"
-   ]
+   ],
+   "title_en": "Linux Next Steps: Remote Access, Git, and the Main-Track Repo",
+   "out_en": "Main-track repo + performance log template"
   },
   {
    "n": 3,
@@ -236,7 +250,9 @@
    ],
    "check": [
     "不借助 Trainer 类写出完整训练循环：DataLoader、前向、loss、反向、优化器、学习率调度、保存 checkpoint，并在 GPU 上跑通"
-   ]
+   ],
+   "title_en": "Automatic Differentiation and PyTorch Basics",
+   "out_en": "micrograd + a FashionMNIST classifier"
   },
   {
    "n": 4,
@@ -304,7 +320,9 @@
    ],
    "check": [
     "看到 (B, S, H) × (H, V) 能立刻说出结果是 (B, S, V)，并说清每一维的含义"
-   ]
+   ],
+   "title_en": "Language Models I: Bigram and MLP",
+   "out_en": "An MLP language model that generates names"
   },
   {
    "n": 5,
@@ -366,7 +384,9 @@
      "u": "https://caomaolufei.github.io/AIInfraGuide/prerequisites/模块一-前置知识/transformer/36-layernorm与残差连接深入理解/",
      "d": "和本周的 BatchNorm 对照着读"
     }
-   ]
+   ],
+   "title_en": "Training Dynamics and Hand-Written Backpropagation",
+   "out_en": "An intuitive grasp of backprop compute cost and activation memory"
   },
   {
    "n": 6,
@@ -430,7 +450,9 @@
      "t": "Self-Attention 机制深入理解",
      "u": "https://caomaolufei.github.io/AIInfraGuide/prerequisites/模块一-前置知识/transformer/33-self-attention机制深入理解/"
     }
-   ]
+   ],
+   "title_en": "Transformers: From Attention to GPT",
+   "out_en": "A character-level GPT"
   },
   {
    "n": 7,
@@ -473,7 +495,9 @@
      "t": "Tokenization 与词嵌入",
      "u": "https://caomaolufei.github.io/AIInfraGuide/prerequisites/模块一-前置知识/transformer/39-tokenization与词嵌入/"
     }
-   ]
+   ],
+   "title_en": "Tokenizer: Writing BPE from Scratch",
+   "out_en": "A hand-written BPE (the production version comes in Week 9)"
   },
   {
    "n": 8,
@@ -541,7 +565,9 @@
    ],
    "check": [
     "说清 BF16 和 FP16 同为 16 位，为什么大模型训练更常用 BF16（指数位更宽、动态范围接近 FP32，通常不必做 loss scaling）"
-   ]
+   ],
+   "title_en": "A Preview of Training Optimization + Renting a GPU, Hands-On",
+   "out_en": "First performance logs + an optimization checklist"
   },
   {
    "n": 9,
@@ -612,7 +638,9 @@
    ],
    "check": [
     "给定 7B 模型配置（hidden 4096、32 头、32 层、SwiGLU 中间维度 11008、词表 32000），手算总参数量，误差在 20% 以内（约 6.7B）"
-   ]
+   ],
+   "title_en": "Production Tokenizer + Resource Estimation",
+   "out_en": "Tokenizer passing its tests + resource estimation notes"
   },
   {
    "n": 10,
@@ -664,7 +692,9 @@
    ],
    "check": [
     "不看资料画出 Pre-Norm Decoder Block：RMSNorm → 带掩码的自注意力 → 残差 → RMSNorm → FFN → 残差，标出每一步的张量形状，说清 Q、K、V 怎么由线性投影得到"
-   ]
+   ],
+   "title_en": "Implementing Transformer Components from Scratch",
+   "out_en": "A complete Transformer LM"
   },
   {
    "n": 11,
@@ -727,7 +757,9 @@
    ],
    "check": [
     "口算 7B 模型用 Adam 训练的显存：FP16 参数约 14GB，FP32 参数副本加一阶、二阶动量约 84GB，判断单张 80GB 显卡能不能放下"
-   ]
+   ],
+   "title_en": "Training Infrastructure + Performance Baseline",
+   "out_en": "A small model that tells stories + the main-track performance baseline"
   },
   {
    "n": 12,
@@ -765,7 +797,9 @@
      "u": "https://caomaolufei.github.io/AIInfraGuide/guides/ai-infra学习路线/",
      "d": "读「第一层：CUDA 编程与算子优化」，预习下一阶段"
     }
-   ]
+   ],
+   "title_en": "Experiments and Ablations; Freeze the Baseline",
+   "out_en": "tag v0-baseline"
   },
   {
    "n": 12.5,
@@ -807,7 +841,9 @@
      ]
     }
    ],
-   "out": "迷你框架"
+   "out": "迷你框架",
+   "title_en": "(Optional, +2 Weeks) A Hand-Written Deep Learning Framework",
+   "out_en": "A mini framework"
   },
   {
    "n": 13,
@@ -881,7 +917,9 @@
    "check": [
     "不查资料说出 H100 的 HBM 容量、HBM 带宽、L2 大小、每个 SM 的共享内存上限的量级，并解释为什么显存带宽常常先于算力成为瓶颈",
     "用 Nsight Systems 抓一次训练迭代，指出 GPU 空闲是来自数据预处理、通信等待还是 kernel 启动开销；用 Nsight Compute 的 SOL 面板判断一个 kernel 受限于访存还是算力"
-   ]
+   ],
+   "title_en": "GPU Hardware, Profiling, and the Roofline Model",
+   "out_en": "A profiling report + roofline plot"
   },
   {
    "n": 14,
@@ -973,7 +1011,9 @@
    ],
    "check": [
     "写一个 32×32 矩阵转置 kernel：先做出有 bank conflict 的版本，再加一列 padding 消除冲突，用 Nsight Compute 验证冲突数降到 0"
-   ]
+   ],
+   "title_en": "CUDA Basics: Optimizing GEMM Step by Step",
+   "out_en": "A performance comparison table of the GEMM versions"
   },
   {
    "n": 15,
@@ -1042,7 +1082,9 @@
    ],
    "check": [
     "Reduce 三个版本：全局内存原子加 → 共享内存树形归约 → warp shuffle，用 Nsight Compute 比较吞吐，说清每一步省在哪里"
-   ]
+   ],
+   "title_en": "Triton and Single-GPU Memory Optimization",
+   "out_en": "Triton RMSNorm + a memory-optimization comparison"
   },
   {
    "n": 16,
@@ -1100,7 +1142,9 @@
    ],
    "check": [
     "不看论文推导 online softmax：分块时怎样维护行最大值和归一化因子，最后怎样统一缩放"
-   ]
+   ],
+   "title_en": "FlashAttention-2: Forward Pass",
+   "out_en": "FA2 forward pass + speed / memory comparison"
   },
   {
    "n": 17,
@@ -1146,7 +1190,9 @@
    ],
    "check": [
     "在白板上画出 FlashAttention 的分块过程（V1 与 V2 的内外层循环有何不同），说清额外显存为什么从 O(N²) 降到 O(N)"
-   ]
+   ],
+   "title_en": "FlashAttention-2: Backward Pass and Model Integration",
+   "out_en": "Training with your own FlashAttention wired in"
   },
   {
    "n": 18,
@@ -1214,7 +1260,9 @@
    "check": [
     "拿到一个单卡训练脚本，30 分钟内改成 DDP 多卡版本并跑通（init_process_group、DistributedSampler、包装模型）",
     "画出 AllReduce、AllGather、ReduceScatter 的数据流，写出 Ring AllReduce 的通信量约为 2(N−1)/N × 数据量"
-   ]
+   ],
+   "title_en": "Collective Communication and Hand-Written DDP",
+   "out_en": "Hand-written DDP + communication benchmarks"
   },
   {
    "n": 19,
@@ -1280,7 +1328,9 @@
    ],
    "check": [
     "一句话讲清 ZeRO-2 和 ZeRO-3 的区别：哪些状态被切分、每步通信量分别约为 DDP 的几倍、每卡显存降到多少"
-   ]
+   ],
+   "title_en": "Optimizer Sharding, FSDP, and Parallelism Strategies",
+   "out_en": "Sharded training + a parallelism-strategy analysis"
   },
   {
    "n": 20,
@@ -1361,7 +1411,9 @@
    ],
    "check": [
     "为 64 卡集群（8 节点 × 8 卡）设计 TP=8（机内）、PP=4（跨机）、DP=2 的方案，标出哪些通信走 NVLink、哪些走 IB，解释张量并行为什么不跨机"
-   ]
+   ],
+   "title_en": "Tensor Parallelism and Pipeline Parallelism",
+   "out_en": "1 → N GPU scaling-efficiency curves"
   },
   {
    "n": 21,
@@ -1399,7 +1451,9 @@
      "u": "https://caomaolufei.github.io/AIInfraGuide/distributed/模块三-分布式训练/第8章-混合精度与显存优化/",
      "d": "目前还是提纲，作者写完后再补读；这周先以课程为准"
     }
-   ]
+   ],
+   "title_en": "Buffer Week: Review of Part One",
+   "out_en": "Part One report"
   },
   {
    "n": 22,
@@ -1448,7 +1502,9 @@
    "check": [
     "秒答 prefill 为什么快、decode 为什么慢（计算受限 vs 访存受限）",
     "手算 7B 模型（32 层、32 头、head_dim 128）在上下文 4096、batch 16、FP16 下的 KV cache 总量（约 32GB），判断 80GB 显卡还剩多少空间"
-   ]
+   ],
+   "title_en": "KV Cache and Prefill / Decode",
+   "out_en": "Inference with a KV cache + bottleneck analysis"
   },
   {
    "n": 23,
@@ -1507,7 +1563,9 @@
    ],
    "check": [
     "向不懂技术的人讲清 static batching 和 continuous batching 的区别，以及后者为什么能大幅提高 GPU 利用率"
-   ]
+   ],
+   "title_en": "From Static Batching to Continuous Batching",
+   "out_en": "A continuous batching scheduler"
   },
   {
    "n": 24,
@@ -1559,7 +1617,9 @@
    ],
    "check": [
     "画出 KV cache 管理全链路：分配、碎片化、PagedAttention 的逻辑块到物理块映射、前缀缓存如何靠哈希复用已有的块"
-   ]
+   ],
+   "title_en": "PagedAttention: Paged KV Cache Management",
+   "out_en": "A paged KV cache"
   },
   {
    "n": 25,
@@ -1630,7 +1690,9 @@
    "check": [
     "判断 70B 模型只有 2 张 A100 80GB 时该选 FP16、W8A8 还是 INT4 weight-only，并说明 A100 为什么用不了 FP8",
     "解释为什么小 batch decode 时 INT4 weight-only 往往更快，而大 batch 时 W8A8 可能反超"
-   ]
+   ],
+   "title_en": "Weight Quantization",
+   "out_en": "Quantized inference"
   },
   {
    "n": 26,
@@ -1686,7 +1748,9 @@
    "check": [
     "说清投机解码为什么不改变目标模型的输出分布（拒绝采样的修正机制）",
     "列出至少 3 种投机解码不划算的情况，比如高温度采样、batch 已经很大、draft 模型太弱导致接受率过低"
-   ]
+   ],
+   "title_en": "Speculative Decoding",
+   "out_en": "Speculative decoding + speedup numbers"
   },
   {
    "n": 27,
@@ -1739,7 +1803,9 @@
    ],
    "check": [
     "你的压测报告至少包含 QPS、TTFT（P50/P95）、TPOT（P50/P95）、吞吐、显存峰值、GPU 利用率；所有压测配置写在一个文件里，两次测试之间只改一个变量"
-   ]
+   ],
+   "title_en": "Inference Serving and Load Testing",
+   "out_en": "An OpenAI-compatible service + load-test report"
   },
   {
    "n": 28,
@@ -1803,7 +1869,9 @@
    "check": [
     "解释 goodput：为什么 QPS 很高用户仍嫌慢，满足 SLO 的请求占比才是真正的服务质量",
     "给出推理框架选型的结构化回答：什么场景选 vLLM、什么场景选 SGLang、什么场景值得上 TensorRT-LLM"
-   ]
+   ],
+   "title_en": "Benchmarking Against vLLM; Understanding Prefill–Decode Disaggregation",
+   "out_en": "A gap analysis report"
   },
   {
    "n": 29,
@@ -1841,7 +1909,9 @@
    ],
    "check": [
     "给定 70B 稠密模型和一台 8 卡 H100，说清 TP=8 与 TP=4 + DP=2 在单请求延迟、总吞吐和 KV cache 容量上的差别"
-   ]
+   ],
+   "title_en": "Buffer Week: Review of Part Two",
+   "out_en": "Part Two report"
   },
   {
    "n": 30,
@@ -1901,7 +1971,9 @@
    "check": [
     "看懂 nvidia-smi topo -m 输出中的 NV12、SYS、NODE 等标记，判断哪些卡之间走 NVLink、哪些走 PCIe",
     "估算 2GB 梯度做 AllReduce 时，在 NVLink 和 PCIe Gen5 下的理论耗时差异"
-   ]
+   ],
+   "title_en": "AI Clusters and Network Communication",
+   "out_en": "A measured communication report"
   },
   {
    "n": 31,
@@ -1935,7 +2007,9 @@
      ]
     }
    ],
-   "out": "checkpoint 开销分析"
+   "out": "checkpoint 开销分析",
+   "title_en": "Collective Communication and Checkpoint Storage",
+   "out_en": "A checkpoint overhead analysis"
   },
   {
    "n": 32,
@@ -1983,7 +2057,9 @@
      "u": "https://caomaolufei.github.io/AIInfraGuide/inference/模块四-推理优化/第8章-生产部署与运维/第8章-生产部署与运维/",
      "d": "目前还是提纲，作者写完后再补读；这周先以课程为准"
     }
-   ]
+   ],
+   "title_en": "Containers and Kubernetes Basics",
+   "out_en": "An inference service running on K8s"
   },
   {
    "n": 33,
@@ -2045,7 +2121,9 @@
    ],
    "check": [
     "解释为什么 LLM 服务不能只按 GPU 利用率扩缩容，而要结合排队请求数、KV cache 使用率和 TTFT"
-   ]
+   ],
+   "title_en": "GPU Scheduling and Distributed Training Jobs",
+   "out_en": "Schedulable training and inference"
   },
   {
    "n": 34,
@@ -2102,7 +2180,9 @@
    ],
    "check": [
     "某次提交后 TPOT P95 退化了 15%：说出你会怎样用 git bisect 定位提交，再用 Nsight Systems 对比前后的 trace 找原因"
-   ]
+   ],
+   "title_en": "Monitoring, Failure Recovery, and the Full Pipeline",
+   "out_en": "An end-to-end platform"
   },
   {
    "n": 35,
@@ -2133,7 +2213,9 @@
      "u": "https://caomaolufei.github.io/AIInfraGuide/guides/ai-infra学习路线/",
      "d": "通读全文和「优化选型决策树」，用来组织你的技术报告"
     }
-   ]
+   ],
+   "title_en": "Technical Report and Choosing a Direction",
+   "out_en": "A technical report"
   },
   {
    "n": 36,
@@ -2181,7 +2263,9 @@
      "u": "https://caomaolufei.github.io/AIInfraGuide/interview",
      "d": "按目标公司挑面经，对照自己的项目准备"
     }
-   ]
+   ],
+   "title_en": "Your First Open-Source PR",
+   "out_en": "An open-source contribution"
   }
  ]
 }

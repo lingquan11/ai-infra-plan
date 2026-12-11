@@ -36,6 +36,10 @@ CHAPTERS = {
         "learn": "Linux 与远程开发、自动微分与 PyTorch、从 bigram 到 GPT、BPE tokenizer",
         "gain": "字符级 GPT、自己写的 BPE、第一批性能日志",
         "next": "第 8 周的出口检查通过后进入第 2 章",
+        "prereq_en": "Comfortable with the command line; can read Python",
+        "learn_en": "Linux and remote development, automatic differentiation and PyTorch, from bigram to GPT, BPE tokenizer",
+        "gain_en": "A character-level GPT, a hand-written BPE tokenizer, your first performance logs",
+        "next_en": "Pass the Week 8 exit check to enter Chapter 2",
     },
     "train": {
         "dir": "02-train",
@@ -44,6 +48,10 @@ CHAPTERS = {
         "learn": "从零实现并训练 Transformer LM，profiling 与 roofline，CUDA / Triton / FlashAttention-2，DDP、FSDP、张量并行与流水线并行",
         "gain": "完整的 Transformer LM、自写 FlashAttention、手写 DDP、1 → N 卡扩展效率曲线",
         "next": "本章训练的模型，就是第 3 章推理引擎的对象",
+        "prereq_en": "Chapter 1 exit check",
+        "learn_en": "Implement and train a Transformer LM from scratch, profiling and the roofline model, CUDA / Triton / FlashAttention-2, DDP, FSDP, tensor parallelism and pipeline parallelism",
+        "gain_en": "A complete Transformer LM, hand-written FlashAttention, hand-written DDP, 1 → N GPU scaling-efficiency curves",
+        "next_en": "The model trained in this chapter is the target of the Chapter 3 inference engine",
     },
     "infer": {
         "dir": "03-infer",
@@ -52,6 +60,10 @@ CHAPTERS = {
         "learn": "KV cache 与 prefill / decode、continuous batching、PagedAttention、量化、投机解码、推理服务与压测",
         "gain": "带 KV cache、continuous batching 和分页 KV cache 的推理引擎，压测报告",
         "next": "本章的推理服务在第 4 章部署到集群上",
+        "prereq_en": "Chapter 2",
+        "learn_en": "KV cache and prefill / decode, continuous batching, PagedAttention, quantization, speculative decoding, inference serving and load testing",
+        "gain_en": "An inference engine with KV cache, continuous batching and a paged KV cache, plus a load-test report",
+        "next_en": "The inference service from this chapter is deployed onto a cluster in Chapter 4",
     },
     "cluster": {
         "dir": "04-cluster",
@@ -60,6 +72,10 @@ CHAPTERS = {
         "learn": "集群网络与集合通信、checkpoint 存储、容器与 Kubernetes、GPU 调度、监控与故障恢复",
         "gain": "运行在 K8s 上的推理服务、可调度的训练与推理、全链路平台",
         "next": "第 2–4 章的性能日志汇成第 5 章的技术报告",
+        "prereq_en": "Chapters 2 and 3",
+        "learn_en": "Cluster networking and collective communication, checkpoint storage, containers and Kubernetes, GPU scheduling, monitoring and failure recovery",
+        "gain_en": "An inference service running on K8s, schedulable training and inference, an end-to-end platform",
+        "next_en": "The performance logs from Chapters 2–4 come together as the Chapter 5 technical report",
     },
     "cap": {
         "dir": "05-capstone",
@@ -68,7 +84,18 @@ CHAPTERS = {
         "learn": "把性能日志整理成技术报告，选定方向并提交第一个开源 PR",
         "gain": "技术报告、第一个开源 PR",
         "next": "—",
+        "prereq_en": "Chapters 1–4",
+        "learn_en": "Turn your performance logs into a technical report, pick a direction, and submit your first open-source PR",
+        "gain_en": "A technical report, your first open-source PR",
+        "next_en": "—",
     },
+}
+
+# 章节过渡问题的英文版（原文在 plan.json 各章最后一周的 bridge 字段里，按阶段 id 对应）。
+BRIDGE_EN = {
+    "prep": "You can already use these optimizations — but how do they work inside? The main track takes them apart one by one.",
+    "train": "Why is the decode-stage bottleneck in inference completely different from training?",
+    "infer": "When training jobs and multiple inference services share one cluster, how should the resources be divided?",
 }
 
 # 每周任务文件的英文短名（文件名：wNN-<短名>.md）。plan.json 加了新周而这里没有时，文件名只用 wNN。
@@ -155,6 +182,40 @@ def compress(nums: list[int]) -> str:
     return f"第 {'、'.join(runs)} 周"
 
 
+def week_name_en(w: dict) -> str:
+    return "Optional week" if w.get("opt") else f"Week {int(w['n'])}"
+
+
+def hours_range_en(weeks: list[dict]) -> str:
+    lo = hi = 0
+    extra = []
+    for w in weeks:
+        m = re.fullmatch(r"(\d+)–(\d+)", w.get("hours", ""))
+        if m and not w.get("opt"):
+            lo, hi = lo + int(m[1]), hi + int(m[2])
+        elif w.get("opt"):
+            extra.append("optional weeks counted separately")
+        else:
+            extra.append("buffer weeks as needed")
+    s = f"{lo}–{hi}h"
+    return s + (f" ({', '.join(dict.fromkeys(extra))})" if extra else "")
+
+
+def compress_en(nums: list[int]) -> str:
+    """[13, 14, 18, 19, 20] → Weeks 13–14, 18–20"""
+    if not nums:
+        return "—"
+    runs, start, prev = [], nums[0], nums[0]
+    for n in nums[1:] + [None]:
+        if n is not None and n == prev + 1:
+            prev = n
+            continue
+        runs.append(str(start) if start == prev else f"{start}–{prev}")
+        if n is not None:
+            start = prev = n
+    return f"Weeks {', '.join(runs)}"
+
+
 def bar(done: int, total: int) -> str:
     filled = round(BAR_WIDTH * done / total) if total else 0
     return "█" * filled + "░" * (BAR_WIDTH - filled)
@@ -164,6 +225,15 @@ def bar(done: int, total: int) -> str:
 
 def load() -> tuple[list[dict], dict]:
     plan = json.loads((ROOT / "plan.json").read_text(encoding="utf-8"))
+    for s in plan["segments"]:
+        for f in ("name_en", "desc_en"):
+            if not s.get(f):
+                sys.exit(f"plan.json 的阶段 {s['id']} 缺少英文字段 {f}（根 README 双语生成需要）")
+    for w in plan["weeks"]:
+        if not w.get("title_en"):
+            sys.exit(f"plan.json 的第 {w.get('n')} 周缺少英文字段 title_en（根 README 双语生成需要）")
+        if w.get("out") and not w.get("out_en"):
+            sys.exit(f"plan.json 的第 {w.get('n')} 周缺少英文字段 out_en（根 README 双语生成需要）")
     chapters = []
     for i, s in enumerate(plan["segments"], 1):
         if s["id"] not in CHAPTERS:
@@ -336,9 +406,9 @@ def showcase_readme(c: dict, shows: dict) -> str:
     return "\n".join(L)
 
 
-def root_readme(chapters: list[dict], plan: dict, shows: dict) -> str:
+def _root_readme_zh(chapters: list[dict], plan: dict, shows: dict) -> str:
     total = len(plan["weeks"])
-    L = [GENERATED, "# AI Infra 36 周学习计划", "",
+    L = ["# AI Infra 36 周学习计划", "",
          "> 从 Linux 和 PyTorch 入门，一路做到算子、分布式训练、推理服务和集群平台。", "",
          "![AI Infra](https://img.shields.io/badge/AI_Infra-111111?style=flat-square) "
          "![License: MIT](https://img.shields.io/badge/License:_MIT-555555?style=flat-square)", "",
@@ -424,6 +494,112 @@ def root_readme(chapters: list[dict], plan: dict, shows: dict) -> str:
           "中文阅读来自 AIInfraGuide（caomaolufei/AIInfraGuide），它还在持续更新，标着「提纲」的章节暂时只有大纲；"
           "术语或写法与课程不一致时，写代码以课程为准。"]
     return "\n".join(L) + "\n"
+
+
+def _root_readme_en(chapters: list[dict], plan: dict, shows: dict) -> str:
+    total = len(plan["weeks"])
+    L = ["# AI Infra 36-Week Study Plan", "",
+         "> From Linux and PyTorch basics all the way to kernels, distributed training, inference serving, and cluster platforms.", "",
+         "![AI Infra](https://img.shields.io/badge/AI_Infra-111111?style=flat-square) "
+         "![License: MIT](https://img.shields.io/badge/License:_MIT-555555?style=flat-square)", "",
+         f"[Open the web version]({SITE}): track your progress with checkboxes, take notes, "
+         "and copy each lab task to Muse in one click so it can walk you through it step by step.", "",
+         "## About", "",
+         f"The 36 weeks are split into {len(chapters)} chapters (plus one optional 2-week detour). "
+         "Each week follows four steps: read the Chinese AIInfraGuide articles first to build intuition, "
+         "study the course material for depth, get hands-on with the same model, "
+         "then check yourself with the weekend quiz. "
+         "Each chapter has three parts: lectures (`lecture/`), labs (`lab/`), and a showcase (`showcase/`).", "",
+         "[Chapter Overview](#chapter-overview) · [Learning Path](#learning-path) · "
+         "[Learning Map](#learning-map-time-and-difficulty) · "
+         "[Showcase](#showcase) · [Getting Started](#getting-started)", "",
+         "## Chapter Overview", "", "| Chapter | Weeks | Theme | What You Will Learn | What You Will Have |",
+         "|---|---|---|---|---|"]
+    for c in chapters:
+        L.append(f"| [Chapter {c['no']} {c['name_en']}]({c['dir']}/) | {c['from']}–{c['to']} | {cell(c['desc_en'])} | "
+                 f"{cell(c['learn_en'])} | {cell(c['gain_en'])} |")
+    L += ["", "## Learning Path", ""]
+    for c in chapters:
+        L.append(f"{c['no']}. **[{c['name_en']}]({c['dir']}/)** (Weeks {c['from']}–{c['to']}): {c['desc_en']}")
+        if c["gate"]:
+            L.append(f"   - Exit check: Week {c['to']}, see “What this chapter leaves you with” in [Chapter {c['no']}](./{c['dir']}/)")
+        if c["bridge"] and c["next_ch"]:
+            L.append(f"   - Bridge question: {BRIDGE_EN[c['id']]}")
+    L += ["", "## Learning Map: Time and Difficulty", "",
+          "| Chapter | Weeks | Estimated Time | Difficulty | Prerequisites | Weeks Needing a GPU | Relation to Later Chapters |",
+          "|---|---|---|---|---|---|---|"]
+    lo = hi = 0
+    for c in chapters:
+        gpu = [int(w["n"]) for w in c["weeks"] if w.get("gpu") and not w.get("opt")]
+        regular = [w for w in c["weeks"] if not w.get("opt")]
+        L.append(f"| Chapter {c['no']} | {len(regular)} | {hours_range_en(c['weeks'])} | {c['stars']} | "
+                 f"{cell(c['prereq_en'])} | {compress_en(gpu)} | {cell(c['next_en'])} |")
+        m = re.match(r"(\d+)–(\d+)h", hours_range_en(c["weeks"]))
+        lo, hi = lo + int(m[1]), hi + int(m[2])
+    L += ["", f"> Total time is the sum of the planned weekly hours, roughly {lo}–{hi} hours in total; "
+          "buffer weeks (as needed) and optional weeks are not counted. "
+          "Each week's hardware requirements are listed at the top of its task file.", ""]
+    done_total = len(shows)
+    L += ["## Showcase", "", f"Completed {done_total} / {total} weeks.", "", "```"]
+    names = [f"Chapter {c['no']} {c['name_en']}" for c in chapters]
+    width = max(len(n) for n in names)
+    for c, name in zip(chapters, names):
+        d = sum(1 for w in c["weeks"] if key_of(w) in shows)
+        L.append(f"{name}{' ' * (width - len(name))}  {bar(d, len(c['weeks']))}  {d}/{len(c['weeks'])}")
+    L += ["```", ""]
+    order = {key_of(w): i for i, w in enumerate(plan["weeks"])}
+    recent = sorted(shows.items(), key=lambda kv: order[kv[0]], reverse=True)[:5]
+    if recent:
+        L += ["Most recent results:", ""]
+        for _, s in recent:
+            c = s["chapter"]
+            L.append(f"- {week_name_en(s['week'])} · [{s['title']}]({c['dir']}/showcase/{s['dir']}/)"
+                     + (f": {s['summary']}" if s["summary"] else ""))
+        L.append("")
+    else:
+        first = chapters[0]
+        L += [f"No results yet. After finishing a week, create a directory for it under that chapter's `showcase/`; "
+              f"see the format in the [Chapter 1 showcase]({first['dir']}/showcase/README.md).", ""]
+    L += ["## Getting Started", "",
+          f"1. Open the [web version]({SITE}) and start from Week 1, or read [Chapter 1]({chapters[0]['dir']}/) in the repo",
+          "2. Four steps every week: read the Chinese readings in the chapter's `lecture/` → study the course material → "
+          "do the tasks in `lab/` (on the web version, click “Copy to Muse” and let it guide you) → check yourself with the weekend quiz",
+          "3. Set up your main-track repo in Week 2; all later code lives there",
+          "4. After each week, put your results in that chapter's `showcase/`, then run `python scripts/build_docs.py`", "",
+          "## Prerequisites", "",
+          "- A computer with internet access; on Windows use WSL2 + Ubuntu (set up in Week 1)",
+          "- Can read and write basic Python",
+          "- From Week 8 on you will rent cloud GPUs by the hour; each week's hardware needs are listed at the top of its task file", "",
+          "## Maintenance", "",
+          "- To change the route, edit only `plan.json` (the web version reads it too), then run `python scripts/build_docs.py` "
+          "to regenerate all docs; CI runs `--check`, so forgetting to regenerate fails the build",
+          "- The only hand-written parts are the result directories under each chapter's `showcase/` and the notes in `lecture/notes/`", "",
+          "## Repository Layout", "", "```text",
+          "ai-infra-plan/",
+          "├── README.md               # Course home page (generated)",
+          "├── index.html              # Web version: progress checkboxes, notes, copy to Muse",
+          "├── plan.json               # The single source of truth for the study route",
+          "├── 01-prep/ … 05-capstone/ # One directory per chapter",
+          "│   ├── README.md           # Chapter guide (generated)",
+          "│   ├── lecture/README.md   # Weekly Chinese readings and courses (generated)",
+          "│   ├── lab/                # One task file per week (generated)",
+          "│   └── showcase/           # Showcase: index README (generated) + one result directory per week (hand-written)",
+          "└── scripts/build_docs.py   # Generates the docs above from plan.json and showcase/",
+          "```", "",
+          "> Course information follows the 2025–2026 academic-year versions, with links checked in November 2026; "
+          "courses change every year, so the official sites prevail. "
+          "Lab instructions are equivalent descriptions rewritten from course assignment requirements, not the original assignment text. "
+          "The Chinese readings come from AIInfraGuide (caomaolufei/AIInfraGuide), which is still being updated; "
+          "chapters marked as outlines have only an outline for now. "
+          "If terminology or wording differs from the course, follow the course when writing code."]
+    return "\n".join(L) + "\n"
+
+
+def root_readme(chapters: list[dict], plan: dict, shows: dict) -> str:
+    en = _root_readme_en(chapters, plan, shows).rstrip("\n")
+    zh = _root_readme_zh(chapters, plan, shows).rstrip("\n")
+    return (f"{GENERATED}\n\n[English](#english) | [中文](#中文)\n\n## English\n\n{en}\n\n"
+            f"---\n\n## 中文\n\n{zh}\n")
 
 
 def build() -> tuple[dict[Path, str], list[str]]:
