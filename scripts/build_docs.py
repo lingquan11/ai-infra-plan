@@ -340,11 +340,15 @@ def root_readme(chapters: list[dict], plan: dict, shows: dict) -> str:
     total = len(plan["weeks"])
     L = [GENERATED, "# AI Infra 36 周学习计划", "",
          "> 从 Linux 和 PyTorch 入门，一路做到算子、分布式训练、推理服务和集群平台。", "",
+         "![AI Infra](https://img.shields.io/badge/AI_Infra-111111?style=flat-square) "
+         "![License: MIT](https://img.shields.io/badge/License:_MIT-555555?style=flat-square)", "",
          f"[打开网页版]({SITE})：可以勾选进度、写笔记，每个实践任务都能一键复制给 Muse，让它带你一步步做。", "",
          "## 课程简介", "",
          f"36 周分 {len(chapters)} 章（另有一个可选的 2 周）。每周四步：先读 AIInfraGuide 的中文文章建立直觉，"
          "再看课程补深度，然后在同一个模型上动手实践，周末用自测题检查。"
          "每章由讲义（`lecture/`）、动手实践（`lab/`）和成果展示（`showcase/`）三部分组成。", "",
+         "[章节总览](#章节总览) · [学习路径](#学习路径) · [学习地图](#学习地图时长与难度) · "
+         "[成果展示](#成果展示) · [如何开始](#如何开始)", "",
          "## 章节总览", "", "| 章节 | 周次 | 主题 | 你将学到 | 你的收获 |", "|---|---|---|---|---|"]
     for c in chapters:
         L.append(f"| [第 {c['no']} 章 {c['name']}]({c['dir']}/) | {c['from']}–{c['to']} | {cell(c['desc'])} | "
