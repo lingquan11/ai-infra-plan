@@ -6,55 +6,55 @@
 
 # AI Infra 36-Week Study Plan
 
-> From Linux and PyTorch basics all the way to kernels, distributed training, inference serving, and cluster platforms.
+> From Linux and PyTorch basics to GPU kernels, distributed training, inference serving, and GPU clusters.
 
 ![AI Infra](https://img.shields.io/badge/AI_Infra-111111?style=flat-square) ![License: MIT](https://img.shields.io/badge/License:_MIT-555555?style=flat-square)
 
-[Open the web version](https://lingquan11.github.io/ai-infra-plan/): track your progress with checkboxes, take notes, and copy each lab task to Muse in one click so it can walk you through it step by step.
+[Open the web planner](https://lingquan11.github.io/ai-infra-plan/) (in Chinese) to check off progress, keep weekly notes, and copy any lab prompt into Muse for step-by-step coaching.
 
 ## About
 
-The 36 weeks are split into 5 chapters (plus one optional 2-week detour). Each week follows four steps: read the Chinese AIInfraGuide articles first to build intuition, study the course material for depth, get hands-on with the same model, then check yourself with the weekend quiz. Each chapter has three parts: lectures (`lecture/`), labs (`lab/`), and a showcase (`showcase/`).
+The 36 weeks are organized into 5 chapters, plus one optional 2-week detour. Each week follows the same four-step loop: read the Chinese AIInfraGuide articles for intuition, study the paired university lectures for depth, build and optimize one recurring model in the labs, and test your understanding with weekend self-check questions. Every chapter directory has three parts: lectures (`lecture/`), labs (`lab/`), and a showcase (`showcase/`). Weekly lecture notes, lab specs, and the web planner are written in Chinese.
 
 [Chapter Overview](#chapter-overview) · [Learning Path](#learning-path) · [Learning Map](#learning-map-time-and-difficulty) · [Showcase](#showcase) · [Getting Started](#getting-started)
 
 ## Chapter Overview
 
-| Chapter | Weeks | Theme | What You Will Learn | What You Will Have |
+| Chapter | Weeks | Theme | What You Will Learn | Deliverables |
 |---|---|---|---|---|
-| [Chapter 1 Foundations](01-prep/) | 1–8 | Getting started with Linux, PyTorch, and Transformers | Linux and remote development, automatic differentiation and PyTorch, from bigram to GPT, BPE tokenizer | A character-level GPT, a hand-written BPE tokenizer, your first performance logs |
-| [Chapter 2 Training Track](02-train/) | 9–21 | CS336 Assignments 1 & 2: one model, from hand-written to distributed | Implement and train a Transformer LM from scratch, profiling and the roofline model, CUDA / Triton / FlashAttention-2, DDP, FSDP, tensor parallelism and pipeline parallelism | A complete Transformer LM, hand-written FlashAttention, hand-written DDP, 1 → N GPU scaling-efficiency curves |
-| [Chapter 3 Inference & Serving](03-infer/) | 22–29 | 11-868 lectures + writing an inference engine for your own model | KV cache and prefill / decode, continuous batching, PagedAttention, quantization, speculative decoding, inference serving and load testing | An inference engine with KV cache, continuous batching and a paged KV cache, plus a load-test report |
-| [Chapter 4 Clusters & Platforms](04-cluster/) | 30–34 | ZOMI AIInfra: communication, storage, scheduling, monitoring | Cluster networking and collective communication, checkpoint storage, containers and Kubernetes, GPU scheduling, monitoring and failure recovery | An inference service running on K8s, schedulable training and inference, an end-to-end platform |
-| [Chapter 5 Capstone](05-capstone/) | 35–36 | Technical report + first open-source PR | Turn your performance logs into a technical report, pick a direction, and submit your first open-source PR | A technical report, your first open-source PR |
+| [Chapter 1 Foundations](01-prep/) | 1–8 | Getting started with Linux, PyTorch, and Transformers | Linux and remote development, autograd and PyTorch, language models from bigram to GPT, byte-level BPE tokenization | Character-level GPT, from-scratch BPE tokenizer, initial performance logs |
+| [Chapter 2 Training Track](02-train/) | 9–21 | Stanford CS336 Assignments 1 & 2: taking one model from scratch to distributed training | Transformer LM implementation from scratch, GPU profiling and roofline analysis, CUDA / Triton / FlashAttention-2 kernels, DDP, FSDP, tensor and pipeline parallelism | Complete Transformer LM, custom FlashAttention-2 and DDP, 1-to-N GPU scaling curves |
+| [Chapter 3 Inference & Serving](03-infer/) | 22–29 | CMU 11-868 lectures + building an inference engine for your trained model | KV cache and prefill / decode, continuous batching, PagedAttention, weight quantization, speculative decoding, serving and load testing | Inference engine with paged KV cache and continuous batching, plus a load-test report |
+| [Chapter 4 Clusters & Platforms](04-cluster/) | 30–34 | ZOMI AIInfra: networking, storage, scheduling, and monitoring | Cluster networking and collectives, distributed checkpoints, Docker and Kubernetes, GPU scheduling, monitoring and fault recovery | K8s-hosted inference service, queued training and autoscaled serving, monitored training-to-serving pipeline |
+| [Chapter 5 Capstone](05-capstone/) | 35–36 | Technical report + first open-source PR | Synthesizing performance logs into a technical report, choosing a specialization, submitting an open-source PR | End-to-end technical report, first open-source PR |
 
 ## Learning Path
 
 1. **[Foundations](01-prep/)** (Weeks 1–8): Getting started with Linux, PyTorch, and Transformers
-   - Exit check: Week 8, see “What this chapter leaves you with” in [Chapter 1](./01-prep/)
-   - Bridge question: You can already use these optimizations — but how do they work inside? The main track takes them apart one by one.
-2. **[Training Track](02-train/)** (Weeks 9–21): CS336 Assignments 1 & 2: one model, from hand-written to distributed
+   - Exit check: Week 8 — see "本章收获" (chapter takeaways, in Chinese) in [Chapter 1](./01-prep/)
+   - Bridge question: You know how to turn these optimizations on, but how do they work under the hood? The training track builds them one by one.
+2. **[Training Track](02-train/)** (Weeks 9–21): Stanford CS336 Assignments 1 & 2: taking one model from scratch to distributed training
    - Bridge question: Why is the decode-stage bottleneck in inference completely different from training?
-3. **[Inference & Serving](03-infer/)** (Weeks 22–29): 11-868 lectures + writing an inference engine for your own model
-   - Bridge question: When training jobs and multiple inference services share one cluster, how should the resources be divided?
-4. **[Clusters & Platforms](04-cluster/)** (Weeks 30–34): ZOMI AIInfra: communication, storage, scheduling, monitoring
+3. **[Inference & Serving](03-infer/)** (Weeks 22–29): CMU 11-868 lectures + building an inference engine for your trained model
+   - Bridge question: When training jobs and inference services share a cluster, how do you schedule GPUs between them?
+4. **[Clusters & Platforms](04-cluster/)** (Weeks 30–34): ZOMI AIInfra: networking, storage, scheduling, and monitoring
 5. **[Capstone](05-capstone/)** (Weeks 35–36): Technical report + first open-source PR
 
 ## Learning Map: Time and Difficulty
 
 | Chapter | Weeks | Estimated Time | Difficulty | Prerequisites | Weeks Needing a GPU | Relation to Later Chapters |
 |---|---|---|---|---|---|---|
-| Chapter 1 | 8 | 88–108h | ★☆☆ | Comfortable with the command line; can read Python | Weeks 8 | Pass the Week 8 exit check to enter Chapter 2 |
-| Chapter 2 | 13 | 142–177h (optional weeks counted separately, buffer weeks as needed) | ★★★ | Chapter 1 exit check | Weeks 13–14, 18–20 | The model trained in this chapter is the target of the Chapter 3 inference engine |
-| Chapter 3 | 8 | 82–102h (buffer weeks as needed) | ★★★ | Chapter 2 | — | The inference service from this chapter is deployed onto a cluster in Chapter 4 |
-| Chapter 4 | 5 | 54–66h | ★★☆ | Chapters 2 and 3 | Weeks 30, 32–33 | The performance logs from Chapters 2–4 come together as the Chapter 5 technical report |
+| Chapter 1 | 8 | 88–108h | ★☆☆ | Command-line basics; able to read Python | Week 8 | Pass the Week 8 exit check before starting Chapter 2 |
+| Chapter 2 | 13 | 142–177h (optional weeks counted separately, buffer weeks as needed) | ★★★ | Chapter 1 exit check | Weeks 13–14, 18–20 | Chapter 3 builds an inference engine for the model you train here |
+| Chapter 3 | 8 | 82–102h (buffer weeks as needed) | ★★★ | Chapter 2 | — | Chapter 4 deploys this inference service on a Kubernetes cluster |
+| Chapter 4 | 5 | 54–66h | ★★☆ | Chapters 2 and 3 | Weeks 30, 32–33 | Performance logs from Chapters 2–4 feed into the Chapter 5 technical report |
 | Chapter 5 | 2 | 20–30h | ★★☆ | Chapters 1–4 | — | — |
 
-> Total time is the sum of the planned weekly hours, roughly 386–483 hours in total; buffer weeks (as needed) and optional weeks are not counted. Each week's hardware requirements are listed at the top of its task file.
+> Planned weekly hours add up to roughly 386–483 hours, excluding on-demand buffer weeks and the optional 2-week detour. Hardware requirements for each week appear at the top of its lab file.
 
 ## Showcase
 
-Completed 0 / 37 weeks.
+Completed 0 / 37 modules (36 core weeks + 1 optional detour).
 
 ```
 Chapter 1 Foundations           ░░░░░░░░░░  0/8
@@ -64,42 +64,42 @@ Chapter 4 Clusters & Platforms  ░░░░░░░░░░  0/5
 Chapter 5 Capstone              ░░░░░░░░░░  0/2
 ```
 
-No results yet. After finishing a week, create a directory for it under that chapter's `showcase/`; see the format in the [Chapter 1 showcase](01-prep/showcase/README.md).
+No results yet. After finishing a week, add a result directory under that chapter's `showcase/` following the format in the [Chapter 1 showcase](01-prep/showcase/README.md) (in Chinese).
 
 ## Getting Started
 
-1. Open the [web version](https://lingquan11.github.io/ai-infra-plan/) and start from Week 1, or read [Chapter 1](01-prep/) in the repo
-2. Four steps every week: read the Chinese readings in the chapter's `lecture/` → study the course material → do the tasks in `lab/` (on the web version, click “Copy to Muse” and let it guide you) → check yourself with the weekend quiz
-3. Set up your main-track repo in Week 2; all later code lives there
-4. After each week, put your results in that chapter's `showcase/`, then run `python scripts/build_docs.py`
+1. Open the [web planner](https://lingquan11.github.io/ai-infra-plan/) and start at Week 1, or read [Chapter 1](01-prep/) directly in the repository
+2. Follow four steps each week: read the AIInfraGuide articles in `lecture/` → study the course material → complete the tasks in `lab/` (in the web planner, click "复制给 Muse" to copy a guided coaching prompt) → answer the weekend self-check questions
+3. Create your main code repository in Week 2; all code from later weeks lives there
+4. After finishing each week, add your write-up to that chapter's `showcase/` and run `python scripts/build_docs.py`
 
 ## Prerequisites
 
-- A computer with internet access; on Windows use WSL2 + Ubuntu (set up in Week 1)
-- Can read and write basic Python
-- From Week 8 on you will rent cloud GPUs by the hour; each week's hardware needs are listed at the top of its task file
+- A computer with internet access (on Windows, Week 1 sets up WSL2 + Ubuntu)
+- Basic Python reading and writing skills
+- Hourly cloud GPU rentals starting in Week 8 (exact GPU needs are listed at the top of each lab file)
 
 ## Maintenance
 
-- To change the route, edit only `plan.json` (the web version reads it too), then run `python scripts/build_docs.py` to regenerate all docs; CI runs `--check`, so forgetting to regenerate fails the build
-- The only hand-written parts are the result directories under each chapter's `showcase/` and the notes in `lecture/notes/`
+- To update the curriculum, edit `plan.json` (which also drives `index.html`), then run `python scripts/build_docs.py` to regenerate every Markdown file; CI runs `--check` and fails if generated docs are out of sync
+- Only the weekly result directories under `<chapter>/showcase/` and personal notes under `<chapter>/lecture/notes/` are written by hand
 
 ## Repository Layout
 
 ```text
 ai-infra-plan/
 ├── README.md               # Course home page (generated)
-├── index.html              # Web version: progress checkboxes, notes, copy to Muse
-├── plan.json               # The single source of truth for the study route
+├── index.html              # Web planner: progress checkboxes, notes, copy prompt to Muse
+├── plan.json               # Canonical curriculum data (edit here)
 ├── 01-prep/ … 05-capstone/ # One directory per chapter
 │   ├── README.md           # Chapter guide (generated)
-│   ├── lecture/README.md   # Weekly Chinese readings and courses (generated)
-│   ├── lab/                # One task file per week (generated)
-│   └── showcase/           # Showcase: index README (generated) + one result directory per week (hand-written)
+│   ├── lecture/README.md   # Weekly readings and lectures (generated)
+│   ├── lab/                # One lab file per week (generated)
+│   └── showcase/           # Index README (generated) + one result directory per week (hand-written)
 └── scripts/build_docs.py   # Generates the docs above from plan.json and showcase/
 ```
 
-> Course information follows the 2025–2026 academic-year versions, with links checked in November 2026; courses change every year, so the official sites prevail. Lab instructions are equivalent descriptions rewritten from course assignment requirements, not the original assignment text. The Chinese readings come from AIInfraGuide (caomaolufei/AIInfraGuide), which is still being updated; chapters marked as outlines have only an outline for now. If terminology or wording differs from the course, follow the course when writing code.
+> Course links follow the 2025–2026 academic year and were verified in November 2026; check official course websites for annual updates. Lab instructions are paraphrased from public course assignments rather than copied verbatim. Chinese readings come from AIInfraGuide (`caomaolufei/AIInfraGuide`), which is still in progress—chapters marked "提纲" are currently outline-only. When terminology differs between AIInfraGuide and a university course, follow the course conventions in your code.
 
 ---
 

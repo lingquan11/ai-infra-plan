@@ -18,7 +18,7 @@
    "to": 21,
    "desc": "CS336 作业 1、2：一个模型从手写到分布式",
    "name_en": "Training Track",
-   "desc_en": "CS336 Assignments 1 & 2: one model, from hand-written to distributed"
+   "desc_en": "Stanford CS336 Assignments 1 & 2: taking one model from scratch to distributed training"
   },
   {
    "id": "infer",
@@ -28,7 +28,7 @@
    "to": 29,
    "desc": "11-868 课件 + 给自己的模型写推理引擎",
    "name_en": "Inference & Serving",
-   "desc_en": "11-868 lectures + writing an inference engine for your own model"
+   "desc_en": "CMU 11-868 lectures + building an inference engine for your trained model"
   },
   {
    "id": "cluster",
@@ -38,7 +38,7 @@
    "to": 34,
    "desc": "ZOMI AIInfra：通信、存储、调度、监控",
    "name_en": "Clusters & Platforms",
-   "desc_en": "ZOMI AIInfra: communication, storage, scheduling, monitoring"
+   "desc_en": "ZOMI AIInfra: networking, storage, scheduling, and monitoring"
   },
   {
    "id": "cap",
@@ -385,7 +385,7 @@
      "d": "和本周的 BatchNorm 对照着读"
     }
    ],
-   "title_en": "Training Dynamics and Hand-Written Backpropagation",
+   "title_en": "Training Dynamics and Manual Backpropagation",
    "out_en": "An intuitive grasp of backprop compute cost and activation memory"
   },
   {
@@ -497,7 +497,7 @@
     }
    ],
    "title_en": "Tokenizer: Writing BPE from Scratch",
-   "out_en": "A hand-written BPE (the production version comes in Week 9)"
+   "out_en": "A from-scratch BPE tokenizer (scaled up to large corpora in Week 9)"
   },
   {
    "n": 8,
@@ -566,7 +566,7 @@
    "check": [
     "说清 BF16 和 FP16 同为 16 位，为什么大模型训练更常用 BF16（指数位更宽、动态范围接近 FP32，通常不必做 loss scaling）"
    ],
-   "title_en": "A Preview of Training Optimization + Renting a GPU, Hands-On",
+   "title_en": "Previewing Training Optimizations + First Cloud GPU Rental",
    "out_en": "First performance logs + an optimization checklist"
   },
   {
@@ -639,8 +639,8 @@
    "check": [
     "给定 7B 模型配置（hidden 4096、32 头、32 层、SwiGLU 中间维度 11008、词表 32000），手算总参数量，误差在 20% 以内（约 6.7B）"
    ],
-   "title_en": "Production Tokenizer + Resource Estimation",
-   "out_en": "Tokenizer passing its tests + resource estimation notes"
+   "title_en": "Corpus-Scale Tokenizer + Resource Accounting",
+   "out_en": "Tested BPE tokenizer + resource-accounting notes"
   },
   {
    "n": 10,
@@ -759,7 +759,7 @@
     "口算 7B 模型用 Adam 训练的显存：FP16 参数约 14GB，FP32 参数副本加一阶、二阶动量约 84GB，判断单张 80GB 显卡能不能放下"
    ],
    "title_en": "Training Infrastructure + Performance Baseline",
-   "out_en": "A small model that tells stories + the main-track performance baseline"
+   "out_en": "TinyStories language model + baseline training throughput log"
   },
   {
    "n": 12,
@@ -842,7 +842,7 @@
     }
    ],
    "out": "迷你框架",
-   "title_en": "(Optional, +2 Weeks) A Hand-Written Deep Learning Framework",
+   "title_en": "(Optional, +2 Weeks) Building a Mini Deep Learning Framework from Scratch",
    "out_en": "A mini framework"
   },
   {
@@ -1013,7 +1013,7 @@
     "写一个 32×32 矩阵转置 kernel：先做出有 bank conflict 的版本，再加一列 padding 消除冲突，用 Nsight Compute 验证冲突数降到 0"
    ],
    "title_en": "CUDA Basics: Optimizing GEMM Step by Step",
-   "out_en": "A performance comparison table of the GEMM versions"
+   "out_en": "GEMM kernel benchmark table across optimization steps"
   },
   {
    "n": 15,
@@ -1084,7 +1084,7 @@
     "Reduce 三个版本：全局内存原子加 → 共享内存树形归约 → warp shuffle，用 Nsight Compute 比较吞吐，说清每一步省在哪里"
    ],
    "title_en": "Triton and Single-GPU Memory Optimization",
-   "out_en": "Triton RMSNorm + a memory-optimization comparison"
+   "out_en": "Triton RMSNorm kernel + activation-memory tradeoff table"
   },
   {
    "n": 16,
@@ -1261,8 +1261,8 @@
     "拿到一个单卡训练脚本，30 分钟内改成 DDP 多卡版本并跑通（init_process_group、DistributedSampler、包装模型）",
     "画出 AllReduce、AllGather、ReduceScatter 的数据流，写出 Ring AllReduce 的通信量约为 2(N−1)/N × 数据量"
    ],
-   "title_en": "Collective Communication and Hand-Written DDP",
-   "out_en": "Hand-written DDP + communication benchmarks"
+   "title_en": "Collective Communication and Custom DDP",
+   "out_en": "Custom DDP implementation + collective benchmarks"
   },
   {
    "n": 19,
@@ -1330,7 +1330,7 @@
     "一句话讲清 ZeRO-2 和 ZeRO-3 的区别：哪些状态被切分、每步通信量分别约为 DDP 的几倍、每卡显存降到多少"
    ],
    "title_en": "Optimizer Sharding, FSDP, and Parallelism Strategies",
-   "out_en": "Sharded training + a parallelism-strategy analysis"
+   "out_en": "Sharded training + parallelism tradeoff analysis"
   },
   {
    "n": 20,
@@ -1413,7 +1413,7 @@
     "为 64 卡集群（8 节点 × 8 卡）设计 TP=8（机内）、PP=4（跨机）、DP=2 的方案，标出哪些通信走 NVLink、哪些走 IB，解释张量并行为什么不跨机"
    ],
    "title_en": "Tensor Parallelism and Pipeline Parallelism",
-   "out_en": "1 → N GPU scaling-efficiency curves"
+   "out_en": "1-to-N GPU scaling curves"
   },
   {
    "n": 21,
@@ -1452,8 +1452,8 @@
      "d": "目前还是提纲，作者写完后再补读；这周先以课程为准"
     }
    ],
-   "title_en": "Buffer Week: Review of Part One",
-   "out_en": "Part One report"
+   "title_en": "Buffer Week: Training Track Retrospective",
+   "out_en": "Training track retrospective report"
   },
   {
    "n": 22,
@@ -1805,7 +1805,7 @@
     "你的压测报告至少包含 QPS、TTFT（P50/P95）、TPOT（P50/P95）、吞吐、显存峰值、GPU 利用率；所有压测配置写在一个文件里，两次测试之间只改一个变量"
    ],
    "title_en": "Inference Serving and Load Testing",
-   "out_en": "An OpenAI-compatible service + load-test report"
+   "out_en": "OpenAI-compatible serving endpoint + load-test report"
   },
   {
    "n": 28,
@@ -1910,8 +1910,8 @@
    "check": [
     "给定 70B 稠密模型和一台 8 卡 H100，说清 TP=8 与 TP=4 + DP=2 在单请求延迟、总吞吐和 KV cache 容量上的差别"
    ],
-   "title_en": "Buffer Week: Review of Part Two",
-   "out_en": "Part Two report"
+   "title_en": "Buffer Week: Inference Track Retrospective",
+   "out_en": "Inference track retrospective report"
   },
   {
    "n": 30,
@@ -1973,7 +1973,7 @@
     "估算 2GB 梯度做 AllReduce 时，在 NVLink 和 PCIe Gen5 下的理论耗时差异"
    ],
    "title_en": "AI Clusters and Network Communication",
-   "out_en": "A measured communication report"
+   "out_en": "Multi-GPU interconnect benchmark report"
   },
   {
    "n": 31,
@@ -2182,7 +2182,7 @@
     "某次提交后 TPOT P95 退化了 15%：说出你会怎样用 git bisect 定位提交，再用 Nsight Systems 对比前后的 trace 找原因"
    ],
    "title_en": "Monitoring, Failure Recovery, and the Full Pipeline",
-   "out_en": "An end-to-end platform"
+   "out_en": "Monitored training-to-serving pipeline"
   },
   {
    "n": 35,
